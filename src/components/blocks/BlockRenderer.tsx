@@ -45,27 +45,38 @@ export function BlockRenderer({ block }: { block: Block }) {
       );
     case "table":
       return (
-        <table className="data-table">
-          <thead>
-            <tr>
-              {block.head.map((h, i) => (
-                <th key={i}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {block.rows.map((row, i) => (
-              <tr key={i}>
-                {row.map((cell, j) => (
-                  <td key={j}>
-                    <Md text={cell} />
-                  </td>
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                {block.head.map((h, i) => (
+                  <th key={i}>
+                    <Md text={h} />
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-          {block.caption && <caption className="caption">{block.caption}</caption>}
-        </table>
+            </thead>
+            <tbody>
+              {block.rows.map((row, i) => (
+                <tr key={i}>
+                  {row.map((cell, j) => (
+                    <td key={j} className={block.head[j] ? undefined : "td-head"}>
+                      {block.head[j] && (
+                        <span className="td-label">
+                          <Md text={block.head[j]} />
+                        </span>
+                      )}
+                      <span className="td-value">
+                        <Md text={cell} />
+                      </span>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+            {block.caption && <caption className="caption">{block.caption}</caption>}
+          </table>
+        </div>
       );
     case "example":
       return (

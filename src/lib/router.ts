@@ -8,7 +8,9 @@ export type Route =
   | { name: "exam"; course: number }
   | { name: "trainer" }
   | { name: "formulas" }
-  | { name: "glossary" };
+  | { name: "glossary" }
+  | { name: "eios" }
+  | { name: "eiosQuiz"; test: string };
 
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
@@ -33,6 +35,8 @@ export function parseHash(hash: string): Route {
       return { name: "formulas" };
     case "glossary":
       return { name: "glossary" };
+    case "eios":
+      return parts[1] ? { name: "eiosQuiz", test: parts[1] } : { name: "eios" };
     default:
       return { name: "dashboard" };
   }
@@ -63,5 +67,7 @@ export const href = {
   trainer: "#/trainer",
   formulas: "#/formulas",
   glossary: "#/glossary",
+  eios: "#/eios",
+  eiosQuiz: (id: string) => `#/eios/${id}`,
   dashboard: "#/",
 };

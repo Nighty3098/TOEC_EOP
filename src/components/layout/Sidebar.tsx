@@ -1,4 +1,5 @@
 import { getCourses } from "../../content";
+import { findEiosTest } from "../../content/eios";
 import { useT } from "../../i18n/ui";
 import { useProgress } from "../../lib/progress";
 import { href, type Route } from "../../lib/router";
@@ -11,10 +12,15 @@ export function Sidebar({ route, open, onNavigate }: { route: Route; open: boole
   const { lang, t } = useT();
   const courses = getCourses(lang);
 
+  const eiosTest = route.name === "eiosQuiz" ? findEiosTest(route.test) : undefined;
   const activeLecture =
     route.name === "lecture" || route.name === "quiz"
       ? courses.find((c) => c.id === route.course)?.lectures.find((l) => l.number === route.lecture)?.id
-      : undefined;
+      : eiosTest
+        ? courses
+            .find((c) => c.id === eiosTest.lecture.course)
+            ?.lectures.find((l) => l.number === eiosTest.lecture.number)?.id
+        : undefined;
 
   const navItem = (icon: IconName, label: string, path: string, active: boolean) => (
     <a className={`nav-link ${active ? "active" : ""}`} href={path} onClick={onNavigate}>
@@ -40,6 +46,7 @@ export function Sidebar({ route, open, onNavigate }: { route: Route; open: boole
         {navItem("gear", t("nav.trainer"), href.trainer, route.name === "trainer")}
         {navItem("formulas", t("nav.formulas"), href.formulas, route.name === "formulas")}
         {navItem("book", t("nav.glossary"), href.glossary, route.name === "glossary")}
+        {navItem("question", t("nav.eios"), href.eios, route.name === "eios" || route.name === "eiosQuiz")}
       </nav>
 
       {courses.map((course) => {

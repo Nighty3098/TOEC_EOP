@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Lecture } from "../content/types";
+import { eiosTestForLecture } from "../content/eios";
 import { Icon } from "../components/ui/Icon";
 import { useT } from "../i18n/ui";
 import { useProgress } from "../lib/progress";
@@ -11,6 +12,8 @@ export function LecturePage({ lecture, course }: { lecture: Lecture; course: { i
   const sectionsDone = useProgress((s) => s.sections[lecture.id]) ?? [];
   const markSection = useProgress((s) => s.markSection);
   const quizAttempt = useProgress((s) => s.quiz[`${lecture.id}-quiz`]);
+  const eiosTest = eiosTestForLecture(course.id, lecture.number);
+  const eiosAttempt = useProgress((s) => (eiosTest ? s.quiz[eiosTest.id] : undefined));
   const refs = useRef<Record<string, HTMLElement | null>>({});
   const { t } = useT();
 
@@ -91,6 +94,19 @@ export function LecturePage({ lecture, course }: { lecture: Lecture; course: { i
             </span>
           )}
         </a>
+        {eiosTest && (
+          <a href={href.eiosQuiz(eiosTest.id)}>
+            <span className="toc-num">
+              <Icon name="exam" />
+            </span>
+            <span>{t("lecture.eiosLink")}</span>
+            {eiosAttempt && (
+              <span className="toc-done">
+                {eiosAttempt.score}/{eiosAttempt.total}
+              </span>
+            )}
+          </a>
+        )}
       </div>
 
       <div className="card pad" style={{ marginBottom: 22, background: "color-mix(in srgb, var(--teal-soft) 30%, var(--card))" }}>
@@ -147,6 +163,11 @@ export function LecturePage({ lecture, course }: { lecture: Lecture; course: { i
           <a className="btn copper" href={href.quiz(course.id, lecture.number)}>
             <Icon name="target" /> {t("lecture.takeQuiz")}
           </a>
+          {eiosTest && (
+            <a className="btn" href={href.eiosQuiz(eiosTest.id)}>
+              <Icon name="exam" /> {t("lecture.eiosLink")}
+            </a>
+          )}
           <a className="btn" href={href.lecture(course.id, lecture.number + 1)}>
             {t("lecture.next")} <Icon name="arrowRight" />
           </a>

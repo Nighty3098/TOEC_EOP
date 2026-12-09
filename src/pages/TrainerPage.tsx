@@ -90,7 +90,7 @@ export function TrainerPage() {
         <div className="task-head">
           <span className="chip copper">{label}</span>
           <span className="task-title">{task.title}</span>
-          <span style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
+          <span className="task-stats">
             <span className="chip">
               <Icon name="fire" /> {t("trainer.streak", { n: streak })}
             </span>

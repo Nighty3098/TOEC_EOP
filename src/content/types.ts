@@ -84,3 +84,90 @@ export interface Course {
   examTitle: string;
   lectures: Lecture[];
 }
+
+/* ===== Тесты EIOS (импорт из Moodle) ===== */
+
+export interface EiosOption {
+  id: string;
+  /** HTML-фрагмент варианта (может содержать изображение или формулу). */
+  html: string;
+  /** Текст без разметки, если он нужен для выпадающих списков. */
+  text?: string;
+}
+
+export interface EiosTextOption {
+  id: string;
+  text: string;
+}
+
+export interface EiosClozeBlank {
+  id: string;
+  correct: string;
+  /** Собственные варианты пропуска (для gapselect). */
+  options?: EiosTextOption[];
+}
+
+export interface EiosCloze {
+  /** Общий банк слов для drag-and-drop пропусков. */
+  bank?: EiosTextOption[];
+  blanks: EiosClozeBlank[];
+}
+
+interface EiosQuestionBase {
+  id: string;
+  /** Номер вопроса в исходной попытке Moodle. */
+  n: number;
+  /** Ссылка на исходную попытку. */
+  source: string;
+  promptHtml: string;
+}
+
+export type EiosQuestion =
+  | (EiosQuestionBase & {
+      kind: "single";
+      options: EiosOption[];
+      correct: string;
+    })
+  | (EiosQuestionBase & {
+      kind: "multi";
+      options: EiosOption[];
+      correctAll: string[];
+    })
+  | (EiosQuestionBase & {
+      kind: "numeric";
+      numeric: { answer: number; display: string; tolerance: number };
+    })
+  | (EiosQuestionBase & {
+      kind: "match";
+      match: {
+        left: EiosOption[];
+        right: EiosOption[];
+        correct: Record<string, string>;
+      };
+    })
+  | (EiosQuestionBase & {
+      kind: "cloze";
+      cloze: EiosCloze;
+    })
+  | (EiosQuestionBase & {
+      kind: "order";
+      order: { items: EiosOption[]; correct: string[] };
+    });
+
+export interface EiosTest {
+  id: string;
+  attempt: string;
+  title: string;
+  originalTitle: string;
+  description: string;
+  url: string;
+  grade: number;
+  maxGrade: number;
+  /** Лекция местного курса, к которой относится тест. */
+  lecture: { course: number; number: number };
+  questions: EiosQuestion[];
+}
+
+export interface EiosBank {
+  tests: EiosTest[];
+}

@@ -3,12 +3,15 @@ import { IdentityModal } from "./components/IdentityModal";
 import { Sidebar } from "./components/layout/Sidebar";
 import { Icon } from "./components/ui/Icon";
 import { findCourse, findLecture } from "./content";
+import { findEiosTest } from "./content/eios";
 import { useT } from "./i18n/ui";
 import { useProgress } from "./lib/progress";
 import { href, useRoute } from "./lib/router";
 import { countPage, track, trackOnce } from "./lib/telemetry";
 import { CoursePage } from "./pages/CoursePage";
 import { Dashboard } from "./pages/Dashboard";
+import { EiosPage } from "./pages/EiosPage";
+import { EiosQuizPage } from "./pages/EiosQuizPage";
 import { ExamPage } from "./pages/ExamPage";
 import { FormulasPage } from "./pages/FormulasPage";
 import { GlossaryPage } from "./pages/GlossaryPage";
@@ -63,6 +66,12 @@ export default function App() {
       case "trainer":
         trackOnce("trainer", "trainer_open");
         break;
+      case "eios":
+        trackOnce("eios", "eios_open");
+        break;
+      case "eiosQuiz":
+        trackOnce(`eios:${route.test}`, "eios_quiz_start", { test: route.test });
+        break;
     }
   }, [route]);
 
@@ -116,6 +125,17 @@ export default function App() {
       crumbs.push({ label: t("app.glossary") });
       page = <GlossaryPage />;
       break;
+    case "eios":
+      crumbs.push({ label: t("eios.title") });
+      page = <EiosPage />;
+      break;
+    case "eiosQuiz": {
+      const test = findEiosTest(route.test);
+      crumbs.push({ label: t("eios.title"), href: href.eios });
+      crumbs.push({ label: test ? test.title : t("app.notFound") });
+      page = test ? <EiosQuizPage test={test} /> : <NotFound />;
+      break;
+    }
   }
 
   return (
@@ -130,7 +150,7 @@ export default function App() {
           </button>
           <nav className="crumbs">
             {crumbs.map((c, i) => (
-              <span key={i} style={{ display: "flex", gap: 7, alignItems: "center" }}>
+              <span key={i} className="crumb">
                 {i > 0 && <span className="sep">/</span>}
                 {c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}
               </span>
