@@ -18,6 +18,7 @@ import {
   faGlobe,
   faHouse,
   faLightbulb,
+  faLock,
   faMagnet,
   faMicrochip,
   faMoon,
@@ -27,6 +28,7 @@ import {
   faStopwatch,
   faSun,
   faTableCellsLarge,
+  faUser,
   faWaveSquare,
   faXmark,
   type IconDefinition,
@@ -62,6 +64,8 @@ const icons = {
   chip: faMicrochip,
   magnet: faMagnet,
   rotate: faRotateRight,
+  user: faUser,
+  lock: faLock,
 } satisfies Record<string, IconDefinition>;
 
 export type IconName = keyof typeof icons;

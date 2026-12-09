@@ -3,6 +3,7 @@ import { Md } from "../components/ui/Md";
 import { Icon } from "../components/ui/Icon";
 import { useT } from "../i18n/ui";
 import { generateTask, TOPICS, topicLabel, type Task, type TopicId } from "../trainer/tasks";
+import { track } from "../lib/telemetry";
 
 export function TrainerPage() {
   const { lang, t } = useT();
@@ -25,6 +26,7 @@ export function TrainerPage() {
 
   const next = (t?: TopicId) => {
     const chosen = t ?? (topic === "all" ? TOPICS[Math.floor(Math.random() * TOPICS.length)].id : topic);
+    track("trainer_next", { topic: chosen });
     setTask(generateTask(chosen, lang));
     setInput("");
     setState("idle");
@@ -40,10 +42,19 @@ export function TrainerPage() {
     const v = Number(input.replace(",", ".").replace(/\s/g, ""));
     if (!isFinite(v) || input.trim() === "") {
       setState("bad");
+      track("trainer_answer", { topic: task.topic, task: task.title, valid: false, correct: false });
       return;
     }
     const ok = Math.abs(v - task.answer) <= Math.abs(task.answer) * task.tolerance + 1e-9;
     setState(ok ? "ok" : "bad");
+    track("trainer_answer", {
+      topic: task.topic,
+      task: task.title,
+      answer: input,
+      expected: task.answer,
+      correct: ok,
+      streak: ok ? streak + 1 : 0,
+    });
     if (ok) {
       setStreak((s) => s + 1);
       setSolved((s) => s + 1);
@@ -109,7 +120,13 @@ export function TrainerPage() {
           <button className="btn copper" onClick={check}>
             {t("trainer.check")}
           </button>
-          <button className="btn" onClick={() => setShowSolution((v) => !v)}>
+          <button
+            className="btn"
+            onClick={() => {
+              setShowSolution((v) => !v);
+              track("trainer_solution", { topic: task.topic, task: task.title, shown: !showSolution });
+            }}
+          >
             {showSolution ? t("trainer.hideSolution") : t("trainer.solution")}
           </button>
           <button className="btn ghost" onClick={() => next()}>

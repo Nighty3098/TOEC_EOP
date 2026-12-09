@@ -4,6 +4,7 @@ import { Md } from "../ui/Md";
 import { Icon } from "../ui/Icon";
 import { useT } from "../../i18n/ui";
 import { useProgress } from "../../lib/progress";
+import { track } from "../../lib/telemetry";
 
 /** Мини-проверка внутри лекции с мгновенной обратной связью. */
 export function CheckBox({ question }: { question: QuizQuestion }) {
@@ -31,7 +32,19 @@ export function CheckBox({ question }: { question: QuizQuestion }) {
                 ? "check-opt wrong disabled"
                 : "check-opt disabled";
           return (
-            <button key={opt.id} className={cls} onClick={() => !answered && saveCheck(question.id, opt.id)}>
+            <button
+              key={opt.id}
+              className={cls}
+              onClick={() => {
+                if (answered) return;
+                saveCheck(question.id, opt.id);
+                track("check_answer", {
+                  check: question.id,
+                  answer: opt.id,
+                  correct: opt.id === question.correct,
+                });
+              }}
+            >
               <span className="opt-marker">{(lang === "ru" ? "АБВГДЕ" : "ABCDEF")[i]}.</span>
               <span>
                 <Md text={opt.text} />
@@ -47,7 +60,13 @@ export function CheckBox({ question }: { question: QuizQuestion }) {
               <Icon name="bulb" /> {question.hint}
             </div>
           ) : (
-            <button className="btn ghost sm" onClick={() => setShowHint(true)}>
+            <button
+              className="btn ghost sm"
+              onClick={() => {
+                setShowHint(true);
+                track("check_hint", { check: question.id });
+              }}
+            >
               {t("check.hint")}
             </button>
           )}

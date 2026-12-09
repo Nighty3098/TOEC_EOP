@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { IdentityModal } from "./components/IdentityModal";
 import { Sidebar } from "./components/layout/Sidebar";
 import { Icon } from "./components/ui/Icon";
 import { findCourse, findLecture } from "./content";
 import { useT } from "./i18n/ui";
 import { useProgress } from "./lib/progress";
 import { href, useRoute } from "./lib/router";
+import { countPage, track, trackOnce } from "./lib/telemetry";
 import { CoursePage } from "./pages/CoursePage";
 import { Dashboard } from "./pages/Dashboard";
 import { ExamPage } from "./pages/ExamPage";
@@ -35,6 +37,33 @@ export default function App() {
 
   useEffect(() => {
     setMenuOpen(false);
+  }, [route]);
+
+  useEffect(() => {
+    const path = window.location.hash || "#/";
+    countPage();
+    track("page_view", { route: route.name, path });
+    switch (route.name) {
+      case "lecture":
+        trackOnce(`lecture:${route.course}:${route.lecture}`, "lecture_open", {
+          course: route.course,
+          lecture: route.lecture,
+          section: route.section ?? null,
+        });
+        break;
+      case "quiz":
+        trackOnce(`quiz:${route.course}:${route.lecture}`, "quiz_start", {
+          course: route.course,
+          lecture: route.lecture,
+        });
+        break;
+      case "exam":
+        trackOnce(`exam:${route.course}`, "exam_start", { course: route.course });
+        break;
+      case "trainer":
+        trackOnce("trainer", "trainer_open");
+        break;
+    }
   }, [route]);
 
   const crumbs: { label: string; href?: string }[] = [{ label: t("app.brandMark"), href: href.dashboard }];
@@ -91,6 +120,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <IdentityModal />
       {menuOpen && <div className="sidebar-scrim" onClick={() => setMenuOpen(false)} />}
       <Sidebar route={route} open={menuOpen} onNavigate={() => setMenuOpen(false)} />
       <div className="main">

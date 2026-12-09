@@ -4,6 +4,7 @@ import { Icon } from "../components/ui/Icon";
 import { useT } from "../i18n/ui";
 import { useProgress } from "../lib/progress";
 import { href } from "../lib/router";
+import { trackOnce } from "../lib/telemetry";
 import { BlockRenderer } from "../components/blocks/BlockRenderer";
 
 export function LecturePage({ lecture, course }: { lecture: Lecture; course: { id: number; title: string } }) {
@@ -19,7 +20,15 @@ export function LecturePage({ lecture, course }: { lecture: Lecture; course: { i
         for (const e of entries) {
           if (e.isIntersecting) {
             const id = (e.target as HTMLElement).dataset.section;
-            if (id) markSection(lecture.id, id);
+            if (id) {
+              markSection(lecture.id, id);
+              trackOnce(`section:${lecture.id}:${id}`, "section_read", {
+                course: course.id,
+                lecture: lecture.number,
+                lectureId: lecture.id,
+                section: id,
+              });
+            }
           }
         }
       },
@@ -27,7 +36,7 @@ export function LecturePage({ lecture, course }: { lecture: Lecture; course: { i
     );
     Object.values(refs.current).forEach((el) => el && obs.observe(el));
     return () => obs.disconnect();
-  }, [lecture.id, markSection]);
+  }, [lecture.id, lecture.number, course.id, markSection]);
 
   const progress = Math.min(1, sectionsDone.length / lecture.sections.length);
 

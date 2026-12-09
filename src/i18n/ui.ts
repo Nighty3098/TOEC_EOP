@@ -119,6 +119,17 @@ const ru = {
   "trainer.wrong": "Пока не совпадает. Проверь единицы измерения и расчёт — или открой решение.",
   "trainer.solutionTitle": "РЕШЕНИЕ",
   "trainer.answerLabel": "Ответ:",
+
+  "identity.title": "Представьтесь",
+  "identity.text":
+    "Имя и группа нужны преподавателю, чтобы видеть ваши результаты. Данные сохраняются на этом устройстве и прикрепляются к каждому сообщению с прогрессом.",
+  "identity.name": "Имя и фамилия",
+  "identity.group": "Группа",
+  "identity.namePlaceholder": "Например, Иван Петров",
+  "identity.groupPlaceholder": "Например, ИКСС-21",
+  "identity.submit": "Начать обучение",
+  "identity.error": "Заполните имя и группу (минимум 2 символа).",
+  "identity.locked": "Имя и группу нельзя изменить через интерфейс.",
 } as const;
 
 type Key = keyof typeof ru;
@@ -241,6 +252,17 @@ const en: Record<Key, string> = {
   "trainer.wrong": "Not matching yet. Check units and your calculation — or open the solution.",
   "trainer.solutionTitle": "SOLUTION",
   "trainer.answerLabel": "Answer:",
+
+  "identity.title": "Introduce yourself",
+  "identity.text":
+    "Your name and group are needed by the teacher to see your results. They are stored on this device and attached to every progress report.",
+  "identity.name": "Full name",
+  "identity.group": "Group",
+  "identity.namePlaceholder": "e.g. Ivan Petrov",
+  "identity.groupPlaceholder": "e.g. IKSS-21",
+  "identity.submit": "Start learning",
+  "identity.error": "Fill in your name and group (at least 2 characters).",
+  "identity.locked": "Name and group cannot be changed in the interface.",
 };
 
 const dict: Record<Lang, Record<Key, string>> = { ru, en };

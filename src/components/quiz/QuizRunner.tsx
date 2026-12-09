@@ -3,6 +3,7 @@ import type { QuizQuestion } from "../../content/types";
 import { Icon } from "../ui/Icon";
 import { Md } from "../ui/Md";
 import { useT } from "../../i18n/ui";
+import { track } from "../../lib/telemetry";
 
 interface QuizRunnerProps {
   quizId: string;
@@ -14,7 +15,7 @@ interface QuizRunnerProps {
   title?: string;
 }
 
-export function QuizRunner({ questions, onFinish, backHref, backLabel, kicker, title }: QuizRunnerProps) {
+export function QuizRunner({ quizId, questions, onFinish, backHref, backLabel, kicker, title }: QuizRunnerProps) {
   const { lang, t } = useT();
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -28,6 +29,14 @@ export function QuizRunner({ questions, onFinish, backHref, backLabel, kicker, t
   const choose = (opt: string) => {
     if (answered) return;
     setAnswers((a) => ({ ...a, [q.id]: opt }));
+    track("quiz_answer", {
+      quiz: quizId,
+      question: q.id,
+      answer: opt,
+      correct: opt === q.correct,
+      index: index + 1,
+      total: questions.length,
+    });
   };
 
   const next = () => {
@@ -35,11 +44,19 @@ export function QuizRunner({ questions, onFinish, backHref, backLabel, kicker, t
       setIndex(index + 1);
     } else {
       setFinished(true);
+      track("quiz_finish", {
+        quiz: quizId,
+        score,
+        total: questions.length,
+        percent: Math.round((score / questions.length) * 100),
+        attempt: attempt + 1,
+      });
       onFinish?.(score, questions.length);
     }
   };
 
   const restart = () => {
+    track("quiz_restart", { quiz: quizId, attempt: attempt + 1 });
     setAnswers({});
     setIndex(0);
     setFinished(false);
