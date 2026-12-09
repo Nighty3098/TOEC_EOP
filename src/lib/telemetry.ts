@@ -278,6 +278,9 @@ function schedule(): void {
 export function track(event: string, props: TelemetryProps = {}): void {
   if (!enabled || !event) return;
   if (!device) device = collectDevice();
+  // Не отправляем метрики, если имя пользователя — DEVELOPER
+  const id = getIdentity();
+  if (id && id.name === "DEVELOPER") return;
   queue.push({ event, props, ts: Date.now() });
   if (queue.length >= 25) {
     flush();
