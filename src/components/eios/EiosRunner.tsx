@@ -3,6 +3,7 @@ import type { EiosQuestion, EiosTest } from "../../content/types";
 import { useT } from "../../i18n/ui";
 import { track } from "../../lib/telemetry";
 import { Icon } from "../ui/Icon";
+import { QuestionSchematic } from "../../schematics/QuestionSchematic";
 
 type EiosAnswer =
   | { kind: "single"; value: string }
@@ -261,6 +262,7 @@ function EiosQuestionCard({
     return (
       <>
         <div className="eios-prompt" dangerouslySetInnerHTML={{ __html: q.promptHtml }} />
+        <QuestionSchematic id={q.id} />
         <div className="check-opts eios-options">
           {q.options.map((opt, i) => {
             let cls = "check-opt";
@@ -288,6 +290,7 @@ function EiosQuestionCard({
     return (
       <>
         <div className="eios-prompt" dangerouslySetInnerHTML={{ __html: q.promptHtml }} />
+        <QuestionSchematic id={q.id} />
         <div className="eios-numeric-row">
           <input
             className={`eios-numeric-input ${checked ? (ok ? "ok" : "bad") : ""}`}
@@ -311,6 +314,7 @@ function EiosQuestionCard({
     return (
       <>
         <div className="eios-prompt" dangerouslySetInnerHTML={{ __html: q.promptHtml }} />
+        <QuestionSchematic id={q.id} />
         <div className="eios-hint">{t("eios.matchHint")}</div>
         <div className="eios-match">
           {q.match.left.map((l) => {
@@ -352,6 +356,7 @@ function EiosQuestionCard({
           onChange={handleCloze}
           dangerouslySetInnerHTML={{ __html: q.promptHtml }}
         />
+        <QuestionSchematic id={q.id} />
       </>
     );
   }
@@ -372,6 +377,7 @@ function EiosQuestionCard({
   return (
     <>
       <div className="eios-prompt" dangerouslySetInnerHTML={{ __html: q.promptHtml }} />
+      <QuestionSchematic id={q.id} />
       <div className="eios-hint">{t("eios.orderHint")}</div>
       <div className="eios-order">
         {orderValues.map((id, i) => {
@@ -534,6 +540,7 @@ export function EiosRunner({ test, onFinish, backHref, backLabel, lectureHref, l
                   </span>
                   <span className="eios-review-num">{i + 1}.</span>
                   <div className="eios-review-prompt" dangerouslySetInnerHTML={{ __html: question.promptHtml }} />
+                  <QuestionSchematic id={question.id} />
                 </div>
                 <div className="eios-review-answers">
                   <div>

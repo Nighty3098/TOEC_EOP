@@ -1,4 +1,5 @@
 /** Типы контента: лекции, блоки, тесты. */
+import type { SchematicSpec } from "../schematics/types";
 
 export type SimId =
   | "dc-lab"
@@ -35,6 +36,8 @@ export interface QuizQuestion {
   explanation: string;
   /** Короткая подсказка. */
   hint?: string;
+  /** Схема или график к вопросу (если нужен). */
+  schematic?: SchematicSpec;
 }
 
 export type Block =

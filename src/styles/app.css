@@ -1017,6 +1017,18 @@ select {
   margin-top: 9px;
 }
 
+/* Схемы к задачам и вопросам */
+.q-schematic,
+.task-schematic {
+  margin: 10px 0 14px;
+  max-width: 560px;
+}
+.q-schematic .sim-svg,
+.task-schematic .sim-svg {
+  border: 1px solid var(--line);
+  background-color: var(--paper);
+}
+
 .tabs {
   display: flex;
   gap: 4px;

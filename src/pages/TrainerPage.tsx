@@ -4,6 +4,7 @@ import { Icon } from "../components/ui/Icon";
 import { useT } from "../i18n/ui";
 import { generateTask, TOPICS, topicLabel, type Task, type TopicId } from "../trainer/tasks";
 import { track } from "../lib/telemetry";
+import { Schematic } from "../schematics/Schematic";
 
 export function TrainerPage() {
   const { lang, t } = useT();
@@ -102,6 +103,11 @@ export function TrainerPage() {
         <div className="task-statement prose">
           <Md text={task.statement} />
         </div>
+        {task.schematic && (
+          <div className="task-schematic">
+            <Schematic spec={task.schematic} lang={lang} />
+          </div>
+        )}
         <div className="task-input-row">
           <input
             type="text"

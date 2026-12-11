@@ -5,6 +5,7 @@ import { Icon } from "../ui/Icon";
 import { useT } from "../../i18n/ui";
 import { useProgress } from "../../lib/progress";
 import { track } from "../../lib/telemetry";
+import { QuestionSchematic } from "../../schematics/QuestionSchematic";
 
 /** Мини-проверка внутри лекции с мгновенной обратной связью. */
 export function CheckBox({ question }: { question: QuizQuestion }) {
@@ -22,6 +23,7 @@ export function CheckBox({ question }: { question: QuizQuestion }) {
       <div className="q-prompt">
         <Md text={question.prompt} />
       </div>
+      <QuestionSchematic id={question.id} spec={question.schematic} />
       <div className="check-opts">
         {question.options.map((opt, i) => {
           const cls = !answered

@@ -4,6 +4,7 @@ import { Icon } from "../ui/Icon";
 import { Md } from "../ui/Md";
 import { useT } from "../../i18n/ui";
 import { track } from "../../lib/telemetry";
+import { QuestionSchematic } from "../../schematics/QuestionSchematic";
 
 interface QuizRunnerProps {
   quizId: string;
@@ -123,6 +124,7 @@ export function QuizRunner({ quizId, questions, onFinish, backHref, backLabel, k
                     <div style={{ fontWeight: 600 }}>
                       <Md text={qq.prompt} />
                     </div>
+                    <QuestionSchematic id={qq.id} spec={qq.schematic} />
                     {!ok && (
                       <div className="small" style={{ marginTop: 3 }}>
                         {t("quiz.rightAnswer")}
@@ -169,6 +171,7 @@ export function QuizRunner({ quizId, questions, onFinish, backHref, backLabel, k
         <div className="q-prompt">
           <Md text={q.prompt} />
         </div>
+        <QuestionSchematic id={q.id} spec={q.schematic} />
         <div className="check-opts">
           {q.options.map((opt, i) => {
             const cls = !answered

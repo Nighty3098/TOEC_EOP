@@ -8,6 +8,26 @@ import {
   cAbs,
   seriesRlcRoots,
 } from "../lib/physics";
+import type { SchematicSpec } from "../schematics/types";
+import {
+  schCoupledCoils,
+  schDeltaStar,
+  schDiodeBias,
+  schDivider,
+  schFilterResponse,
+  schLc,
+  schOhm,
+  schOpAmpNonInverting,
+  schPower,
+  schPulseTrain,
+  schRc,
+  schRcTransient,
+  schRl,
+  schRlc,
+  schSeriesParallel,
+  schSquareWave,
+  schTSection,
+} from "../schematics/templates";
 
 export type TopicId =
   | "ohm"
@@ -71,6 +91,8 @@ export interface Task {
   unit: string;
   tolerance: number;
   solution: string;
+  /** Схема или график, построенные по параметрам задачи. */
+  schematic?: SchematicSpec;
 }
 
 const rnd = (min: number, max: number, step = 1) => {
@@ -105,6 +127,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: I,
         unit: tr(lang, "А", "A"),
+        schematic: schOhm({ U, R }),
         solution: `$I = \\frac{U}{R} = \\frac{${U}}{${R}} = ${n(I, 3)}$ ${tr(lang, "А", "A")}.`,
       };
     }
@@ -124,6 +147,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: Req,
         unit: tr(lang, "Ом", "Ω"),
+        schematic: schSeriesParallel({ R1, R2, R3 }),
         solution: `$R_{23} = \\frac{R_2 R_3}{R_2 + R_3} = \\frac{${R2}\\cdot${R3}}{${R2 + R3}} = ${n(Rp)}$ ${tr(lang, "Ом", "Ω")}; $R_{eq} = R_1 + R_{23} = ${n(Req)}$ ${tr(lang, "Ом", "Ω")}.`,
       };
     }
@@ -142,6 +166,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: U2,
         unit: tr(lang, "В", "V"),
+        schematic: schDivider({ E, R1, R2 }),
         solution: `$I = \\frac{E}{R_1+R_2} = ${n(E / (R1 + R2), 4)}$ ${tr(lang, "А", "A")}. $U_2 = I R_2 = E\\frac{R_2}{R_1+R_2} = ${E}\\cdot\\frac{${R2}}{${R1 + R2}} = ${n(U2)}$ ${tr(lang, "В", "V")}.`,
       };
     }
@@ -161,6 +186,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: Ra,
         unit: tr(lang, "Ом", "Ω"),
+        schematic: schDeltaStar({ R12: a, R23: b, R31: c, highlight: "R1" }),
         solution: `$R_1 = \\frac{R_{12} R_{31}}{R_{12}+R_{23}+R_{31}} = \\frac{${a}\\cdot${c}}{${S}} = ${n(Ra, 3)}$ ${tr(lang, "Ом", "Ω")}.`,
       };
     }
@@ -178,6 +204,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: P,
         unit: tr(lang, "Вт", "W"),
+        schematic: schPower({ I, R }),
         solution: `$P = I^2 R = ${n(I, 1)}^2\\cdot${R} = ${n(P)}$ ${tr(lang, "Вт", "W")}.`,
       };
     }
@@ -198,6 +225,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: Z,
         unit: tr(lang, "Ом", "Ω"),
+        schematic: schRl({ R, L: Lm, f }),
         solution: `$X_L = 2\\pi f L = ${n(XL)}$ ${tr(lang, "Ом", "Ω")}; $|Z| = \\sqrt{R^2 + X_L^2} = \\sqrt{${R}^2 + ${n(XL)}^2} = ${n(Z)}$ ${tr(lang, "Ом", "Ω")}.`,
       };
     }
@@ -218,6 +246,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: Z,
         unit: tr(lang, "Ом", "Ω"),
+        schematic: schRc({ R, C: Cm, f }),
         solution: `$X_C = \\frac{1}{2\\pi f C} = ${n(XC)}$ ${tr(lang, "Ом", "Ω")}; $|Z| = \\sqrt{R^2 + X_C^2} = ${n(Z)}$ ${tr(lang, "Ом", "Ω")}.`,
       };
     }
@@ -237,6 +266,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: f0,
         unit: tr(lang, "Гц", "Hz"),
+        schematic: schLc({ L: Lm, C: Cm }),
         solution: `$f_0 = \\frac{1}{2\\pi\\sqrt{LC}} = \\frac{1}{2\\pi\\sqrt{${n(L, 4)}\\cdot${n(C, 8)}}} = ${n(f0)}$ ${tr(lang, "Гц", "Hz")}.`,
       };
     }
@@ -256,6 +286,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: Q,
         unit: "",
+        schematic: schRlc({ R, L: Lm, C: Cm, source: false }),
         solution: `$\\rho = \\sqrt{L/C} = ${n(rho)}$ ${tr(lang, "Ом", "Ω")}; $Q = \\frac{\\rho}{R} = \\frac{${n(rho)}}{${R}} = ${n(Q)}$.`,
       };
     }
@@ -273,6 +304,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: tau * 1000,
         unit: tr(lang, "мс", "ms"),
+        schematic: schRcTransient({ R: Rk, C: Cm, tau: tau * 1000 }),
         solution: `$\\tau = RC = ${Rk}\\cdot10^3 \\cdot ${Cm}\\cdot10^{-6} = ${n(tau * 1000)}$ ${tr(lang, "мс", "ms")}. ${tr(lang, "Через τ конденсатор зарядится на 63.2%.", "After τ the capacitor is charged to 63.2%.")}`,
       };
     }
@@ -294,6 +326,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: wd,
         unit: tr(lang, "рад/с", "rad/s"),
+        schematic: schRlc({ R, L: Lm, C: Cm, source: false }),
         solution: `$\\alpha = \\frac{R}{2L} = ${n(roots.alpha, 1)}$ ${tr(lang, "с⁻¹", "s⁻¹")}; $\\omega_0 = \\frac{1}{\\sqrt{LC}} = ${n(roots.omega0, 1)}$ ${tr(lang, "рад/с", "rad/s")}; $\\omega_d = \\sqrt{\\omega_0^2-\\alpha^2} = ${n(wd, 1)}$ ${tr(lang, "рад/с", "rad/s")}.`,
       };
     }
@@ -311,6 +344,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: A,
         unit: tr(lang, "В", "V"),
+        schematic: schSquareWave({ U, k }),
         solution: `$A_k = \\frac{4U}{\\pi k} = \\frac{4\\cdot${U}}{\\pi\\cdot${k}} = ${n(A, 3)}$ ${tr(lang, "В (нечётные гармоники меандра).", "V (odd harmonics of a square wave).")}`,
       };
     }
@@ -328,6 +362,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: dc,
         unit: tr(lang, "В", "V"),
+        schematic: schPulseTrain({ U, duty }),
         solution: `$I_0 = \\frac{U\\tau}{T} = \\frac{U}{q} = \\frac{${U}}{${100 / duty}} = ${n(dc)}$ ${tr(lang, "В", "V")}.`,
       };
     }
@@ -345,6 +380,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: a11,
         unit: "",
+        schematic: schTSection({ R1, R2: 0, R3 }),
         solution: `$A_{11} = 1 + \\frac{R_1}{R_3} = 1 + \\frac{${R1}}{${R3}} = ${n(a11, 3)}$.`,
       };
     }
@@ -364,6 +400,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: deg,
         unit: "°",
+        schematic: schDiodeBias({ U0, Um, Ucut }),
         solution: `$\\cos\\theta = \\frac{U_0-U_{cut}}{U_m} = \\frac{${n(U0, 1)}-${n(Ucut, 1)}}{${n(Um, 1)}} = ${n((U0 - Ucut) / Um, 3)}$; $\\theta = ${n(deg, 1)}^\\circ$.`,
       };
     }
@@ -382,6 +419,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: order,
         unit: "",
+        schematic: schFilterResponse({ Amax, Amin, Os, n: order }),
         solution: `$\\varepsilon^2 = 10^{A_{max}/10}-1$; $n \\ge \\frac{\\lg\\sqrt{\\frac{10^{A_{min}/10}-1}{\\varepsilon^2}}}{\\lg\\Omega_s} \\Rightarrow n = ${order}$.`,
       };
     }
@@ -400,6 +438,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: M,
         unit: tr(lang, "мГн", "mH"),
+        schematic: schCoupledCoils({ L1, L2, k }),
         solution: `$M = k\\sqrt{L_1L_2} = ${n(k, 1)}\\cdot\\sqrt{${L1}\\cdot${L2}} = ${n(M)}$ ${tr(lang, "мГн", "mH")}.`,
       };
     }
@@ -417,6 +456,7 @@ export function generateTask(topic: TopicId, lang: Lang = "ru"): Task {
         ),
         answer: K,
         unit: "",
+        schematic: schOpAmpNonInverting({ R1, R2 }),
         solution: `$K = 1 + \\frac{R_2}{R_1} = 1 + \\frac{${R2}}{${R1}} = ${n(K, 3)}$.`,
       };
     }
